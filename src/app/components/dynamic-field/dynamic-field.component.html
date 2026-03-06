@@ -1,0 +1,69 @@
+<div class="form-field" [class.has-error]="hasError()">
+    <!-- Label (not shown for checkboxes) -->
+    @if (field.type !== 'checkbox') {
+    <label [for]="field.name" class="field-label">
+        {{ field.label }}
+        @if (isRequired()) {
+        <span class="required-star">*</span>
+        }
+    </label>
+    }
+
+    <!-- Dynamic field rendering based on type -->
+    @switch (field.type) {
+    @case ('text') {
+    <input type="text" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder ?? ''"
+        class="form-input" />
+    }
+
+    @case ('email') {
+    <input type="email" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder ?? ''"
+        class="form-input" />
+    }
+
+    @case ('number') {
+    <input type="number" [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder ?? ''"
+        class="form-input" />
+    }
+
+    @case ('dropdown') {
+    <select [id]="field.name" [formControlName]="field.name" class="form-select">
+        @for (option of field.options; track option) {
+        <option [value]="option">{{ option || 'Select an option' }}</option>
+        }
+    </select>
+    }
+
+    @case ('textarea') {
+    <textarea [id]="field.name" [formControlName]="field.name" [placeholder]="field.placeholder ?? ''"
+        class="form-textarea" rows="4"></textarea>
+    }
+
+    @case ('checkbox') {
+    <label class="checkbox-wrapper">
+        <input type="checkbox" [id]="field.name" [formControlName]="field.name" class="checkbox-input" />
+        <span class="checkbox-label">
+            {{ field.label }}
+            @if (isRequired()) {
+            <span class="required-star">*</span>
+            }
+        </span>
+    </label>
+    }
+
+    @default {
+    <input type="text" [id]="field.name" [formControlName]="field.name" class="form-input" />
+    }
+    }
+
+    <!-- Error message -->
+    @if (hasError()) {
+    <div class="error-message">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path
+                d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z" />
+        </svg>
+        {{ getErrorMessage() }}
+    </div>
+    }
+</div>

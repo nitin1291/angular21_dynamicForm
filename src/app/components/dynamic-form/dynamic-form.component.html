@@ -1,0 +1,69 @@
+<!-- Loading State -->
+@if (isLoading()) {
+<div class="loading-container">
+    <div class="spinner"></div>
+    <p>Fetching form configuration from API...</p>
+</div>
+} @else if (submitResult()) {
+<!-- Success State -->
+<div class="success-container">
+    <div class="success-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    </div>
+    <h2>Form Submitted Successfully!</h2>
+    <p>Here's the collected data:</p>
+    <pre class="json-display">{{ submitResult()?.data | json }}</pre>
+    <button class="btn-reset" (click)="resetForm()">
+        Submit Another Response
+    </button>
+</div>
+} @else if (isReady()) {
+<!-- Form State -->
+<div class="form-container">
+    <!-- Form Header -->
+    <div class="form-header">
+        <h2>{{ formConfig()?.formTitle }}</h2>
+        @if (formConfig()?.formDescription) {
+        <p>{{ formConfig()?.formDescription }}</p>
+        }
+    </div>
+
+    <!-- API Config Toggle -->
+    <div class="api-panel">
+        <button class="api-toggle" type="button" (click)="toggleApiConfig()">
+            <span class="api-badge">API</span>
+            <span>Form Configuration Response</span>
+            <svg class="chevron" [class.rotated]="showApiConfig()" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </button>
+        @if (showApiConfig()) {
+        <pre class="api-config">{{ formConfig() | json }}</pre>
+        }
+    </div>
+
+    <!-- Dynamic Form with reusable field component -->
+    <form [formGroup]="formGroup" (ngSubmit)="onSubmit()">
+        @for (field of fields(); track field.name) {
+        <app-dynamic-field [field]="field" />
+        }
+
+        <button type="submit" class="btn-submit" [disabled]="formGroup.invalid && formGroup.touched">
+            Submit Form
+        </button>
+    </form>
+
+    <!-- Debug Panel -->
+    @if (showDebug()) {
+    <div class="debug-panel">
+        <h4>Form State (Debug)</h4>
+        <p><strong>Valid:</strong> {{ formGroup.valid }}</p>
+        <p><strong>Touched:</strong> {{ formGroup.touched }}</p>
+        <pre>{{ formGroup.value | json }}</pre>
+    </div>
+    }
+</div>
+}
